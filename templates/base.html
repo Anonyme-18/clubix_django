@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Clubix - Plateforme de gestion des clubs scolaires.">
+    <title>{% block title %}Clubix{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <div class="mesh-bg">
+        <div class="mesh-orb mesh-orb-1"></div>
+        <div class="mesh-orb mesh-orb-2"></div>
+        <div class="mesh-orb mesh-orb-3"></div>
+    </div>
+
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="{% url 'clubs:home' %}" class="navbar-logo">
+                <span class="logo-icon">🎓</span>
+                Clubix
+            </a>
+
+            <button class="nav-toggle" aria-label="Menu">☰</button>
+
+            <ul class="navbar-links">
+                <li><a href="{% url 'clubs:home' %}">Accueil</a></li>
+                <li><a href="{% url 'clubs:list' %}">Clubs</a></li>
+                <li><a href="{% url 'activities:events' %}">Evenements</a></li>
+                <li><a href="{% url 'accounts:signup' %}" class="nav-btn nav-btn-primary">Creer un compte</a></li>
+                {% if user.is_authenticated %}
+                    <li><a href="{% url 'clubs:create' %}" class="nav-btn">Creer un club</a></li>
+                    <li><a href="{% url 'dashboard:index' %}" class="nav-btn">Dashboard</a></li>
+                    <li><a href="{% url 'accounts:logout' %}" class="nav-btn">Deconnexion</a></li>
+                {% else %}
+                    <li><a href="{% url 'accounts:login' %}" class="nav-btn">Connexion</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="message message-{{ message.tags }}">
+            {% if message.tags == 'success' %}✓{% elif message.tags == 'error' %}✕{% elif message.tags == 'warning' %}⚠{% else %}ℹ{% endif %}
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+    <script src="{% static 'js/animations.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

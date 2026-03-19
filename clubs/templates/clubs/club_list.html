@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Tous les clubs - Clubix{% endblock %}
+
+{% block content %}
+<section class="section ux-page" style="padding-top: 120px;">
+    <div class="container">
+        <div class="ux-header fade-in-up">
+            <div>
+                <h1>Tous les <span class="ux-accent">clubs</span></h1>
+                <p>Explorez la diversite des clubs du campus et trouvez celui qui vous correspond.</p>
+            </div>
+            {% if user.is_authenticated %}
+            <a href="{% url 'clubs:create' %}" class="btn btn-primary btn-sm">+ Creer un club</a>
+            {% else %}
+            <a href="{% url 'accounts:signup' %}" class="btn btn-primary btn-sm">Creer un compte</a>
+            {% endif %}
+        </div>
+
+        <form method="get" class="ux-toolbar glass fade-in-up">
+            <div class="ux-search-wrap">
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ query }}"
+                    placeholder="Rechercher un club..."
+                    class="ux-search-input"
+                >
+            </div>
+            <div class="ux-filters">
+                <a href="?q={{ query }}" class="ux-chip {% if category_filter == 'all' %}active{% endif %}">Tous</a>
+                {% for category in categories %}
+                <a
+                    href="?q={{ query }}&category={{ category.id }}"
+                    class="ux-chip {% if category_filter == category.id|stringformat:'s' %}active{% endif %}"
+                >
+                    {{ category.name }}
+                </a>
+                {% endfor %}
+            </div>
+        </form>
+
+        <div class="ux-results-badge fade-in-up">{{ clubs|length }} club{{ clubs|length|pluralize }} trouves</div>
+
+        {% if clubs %}
+        <div class="ux-club-grid">
+            {% for club in clubs %}
+            <a href="{% url 'clubs:detail' club.pk %}" class="club-card fade-in-up">
+                {% if club.image %}
+                <img src="{{ club.image.url }}" alt="{{ club.name }}" class="club-card-image">
+                {% else %}
+                <div class="club-card-image-placeholder">
+                    {% if club.category %}{{ club.category.icon }}{% else %}C{% endif %}
+                </div>
+                {% endif %}
+                <div class="club-card-body">
+                    {% if club.category %}
+                    <div class="club-card-category">{{ club.category.name }}</div>
+                    {% endif %}
+                    <h3>{{ club.name }}</h3>
+                    <p>{{ club.description|truncatewords:18 }}</p>
+                </div>
+                <div class="club-card-footer">
+                    <span class="club-card-members">{{ club.member_count }} membre{{ club.member_count|pluralize }}</span>
+                    <span class="btn btn-sm btn-primary">Voir</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state glass fade-in-up" style="max-width: 500px; margin: 0 auto;">
+            <div class="empty-icon">C</div>
+            <p>Aucun club ne correspond a votre recherche.</p>
+            <a href="{% url 'clubs:list' %}" class="btn btn-primary btn-sm">Reinitialiser</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

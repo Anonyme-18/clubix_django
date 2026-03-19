@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Clubix{% endblock %}
+{% block body_class %}backoffice-page{% endblock %}
+
+{% block content %}
+<div class="bo-layout">
+    <aside class="bo-sidebar">
+        <div class="bo-identity">
+            <div class="bo-avatar">{{ sidebar_identity_name|slice:':1'|upper }}</div>
+            <div>
+                <h3>{{ sidebar_identity_name }}</h3>
+                <p>{{ sidebar_identity_subtitle }}</p>
+            </div>
+        </div>
+
+        <nav class="bo-nav">
+            <a href="{% url 'dashboard:index' %}" class="bo-nav-item active">Dashboard</a>
+
+            {% if dashboard_type == 'admin' %}
+            <span class="bo-nav-group">PLATEFORME</span>
+            <a href="{% url 'clubs:list' %}" class="bo-nav-item">Parametres</a>
+
+            <span class="bo-nav-group">GESTION</span>
+            <a href="{% url 'clubs:list' %}" class="bo-nav-item">Clubs <strong>{{ pending_clubs_count }}</strong></a>
+            <a href="{% url 'activities:events' %}" class="bo-nav-item">Evenements</a>
+            {% else %}
+            <span class="bo-nav-group">CLUB</span>
+            <a href="#" class="bo-nav-item">Mon profil</a>
+            <a href="{% url 'clubs:detail' managed_club.pk %}" class="bo-nav-item">Profil du club</a>
+
+            <span class="bo-nav-group">MON CLUB</span>
+            <a href="{% url 'clubs:detail' managed_club.pk %}" class="bo-nav-item">Core Team</a>
+            <a href="{% url 'clubs:detail' managed_club.pk %}" class="bo-nav-item">Membres <strong>{{ total_members }}</strong></a>
+            <a href="{% url 'activities:events' %}" class="bo-nav-item">Evenements</a>
+            <a href="{% url 'clubs:detail' managed_club.pk %}" class="bo-nav-item">Galerie</a>
+            {% endif %}
+        </nav>
+
+        <a href="{% url 'clubs:home' %}" class="bo-return">Retour a l'accueil</a>
+    </aside>
+
+    <main class="bo-main">
+        <header class="bo-topbar">
+            <span class="bo-bell">1</span>
+            <div class="bo-user-chip">{{ user.first_name|first|default:user.username|first|upper }}</div>
+        </header>
+
+        <section class="bo-content">
+            <h1>Dashboard</h1>
+
+            <div class="bo-banner">
+                <h2>{{ dashboard_title }}</h2>
+            </div>
+
+            {% if dashboard_type == 'admin' %}
+            <div class="bo-stats-grid">
+                <article class="bo-stat bo-stat-purple">
+                    <p>Clubs</p>
+                    <h3>{{ total_clubs }}</h3>
+                    <span>{{ approved_clubs }} Actifs - {{ pending_clubs_count }} En attente</span>
+                </article>
+                <article class="bo-stat bo-stat-green">
+                    <p>Membres</p>
+                    <h3>{{ total_members }}</h3>
+                    <span>Total des membres inscrits</span>
+                </article>
+                <article class="bo-stat bo-stat-orange">
+                    <p>Evenements</p>
+                    <h3>{{ total_events }}</h3>
+                    <span>{{ upcoming_events_count }} A venir</span>
+                </article>
+                <article class="bo-stat bo-stat-blue">
+                    <p>Participants</p>
+                    <h3>{{ total_participants }}</h3>
+                    <span>Total des participations</span>
+                </article>
+            </div>
+
+            <section class="bo-panel">
+                <h2>Clubs en attente de validation ({{ pending_clubs_count }})</h2>
+                {% if pending_clubs %}
+                <div class="bo-table-wrap">
+                    <table class="bo-table">
+                        <thead>
+                            <tr>
+                                <th>Club</th>
+                                <th>Categorie</th>
+                                <th>Demandeur</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for club in pending_clubs %}
+                            <tr>
+                                <td><a href="{% url 'clubs:detail' club.pk %}">{{ club.name }}</a></td>
+                                <td>{{ club.category.name|default:'-' }}</td>
+                                <td>{{ club.created_by.get_full_name|default:club.created_by.username|default:'-' }}</td>
+                                <td>{{ club.created_at|date:'d/m/Y H:i' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="bo-empty">Aucun club en attente de validation</div>
+                {% endif %}
+            </section>
+
+            {% else %}
+            <div class="bo-stats-grid">
+                <article class="bo-stat bo-stat-green">
+                    <p>Nouveaux Membres</p>
+                    <h3>{{ new_members_today }}</h3>
+                    <span>+{{ new_members_today }} Aujourd'hui - {{ total_members }} Total</span>
+                </article>
+                <article class="bo-stat bo-stat-orange">
+                    <p>Evenements</p>
+                    <h3>{{ total_events }}</h3>
+                    <span>{{ upcoming_events_count }} A venir - 0 En cours</span>
+                </article>
+                <article class="bo-stat bo-stat-gray">
+                    <p>Total Participants</p>
+                    <h3>{{ total_participants }}</h3>
+                    <span>{{ approved_reports }} Rapports approuves</span>
+                </article>
+                <article class="bo-stat bo-stat-blue">
+                    <p>Evenements passes</p>
+                    <h3>{{ past_events_count }}</h3>
+                    <span>{{ past_events_count }} Rapports d'evenements</span>
+                </article>
+            </div>
+
+            <section class="bo-panel">
+                <div class="bo-panel-head">
+                    <h2>Evenements a venir</h2>
+                    <input class="bo-search" type="search" placeholder="Rechercher...">
+                </div>
+                <div class="bo-table-wrap">
+                    <table class="bo-table">
+                        <thead>
+                            <tr>
+                                <th>Evenement</th>
+                                <th>Date</th>
+                                <th>Lieu</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for event in upcoming_events %}
+                            <tr>
+                                <td>{{ event.title }}</td>
+                                <td>{{ event.date|date:'d/m/Y H:i' }}</td>
+                                <td>{{ event.location }}</td>
+                                <td><span class="bo-chip bo-chip-blue">A venir</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="bo-empty-row">Aucun evenement a venir</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="bo-panel">
+                <h2>Evenements passes</h2>
+                <div class="bo-table-wrap">
+                    <table class="bo-table">
+                        <thead>
+                            <tr>
+                                <th>Evenement</th>
+                                <th>Date</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for event in past_events %}
+                            <tr>
+                                <td>{{ event.title }}</td>
+                                <td>{{ event.date|date:'d/m/Y H:i' }}</td>
+                                <td><span class="bo-chip bo-chip-gray">Termine</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="bo-empty-row">Aucun evenement passe</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            {% endif %}
+        </section>
+    </main>
+</div>
+{% endblock %}

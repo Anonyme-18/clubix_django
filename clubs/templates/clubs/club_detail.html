@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ club.name }} — Clubix{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 120px;">
+    <div class="container">
+        <!-- Club Header -->
+        <div class="glass-strong fade-in-up"
+            style="border-radius: var(--radius-2xl); overflow: hidden; margin-bottom: var(--space-2xl);">
+            {% if club.image %}
+            <img src="{{ club.image.url }}" alt="{{ club.name }}"
+                style="width: 100%; height: 250px; object-fit: cover;">
+            {% else %}
+            <div
+                style="width: 100%; height: 200px; display: flex; align-items: center; justify-content: center; font-size: 72px; background: linear-gradient(135deg, rgba(108, 99, 255, 0.3), rgba(255, 107, 157, 0.3));">
+                {% if club.category %}{{ club.category.icon }}{% else %}🎯{% endif %}
+            </div>
+            {% endif %}
+
+            <div style="padding: var(--space-2xl);">
+                <div
+                    style="display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: var(--space-md);">
+                    <div>
+                        {% if club.category %}
+                        <div class="club-card-category">{{ club.category.name }}</div>
+                        {% endif %}
+                        <h1
+                            style="font-size: var(--font-size-3xl); font-weight: 800; color: white; margin-bottom: var(--space-sm);">
+                            {{ club.name }}
+                        </h1>
+                        <p style="color: rgba(255,255,255,0.6); max-width: 600px; line-height: 1.7;">
+                            {{ club.description }}
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: var(--space-sm); align-items: center;">
+                        <span style="color: rgba(255,255,255,0.5); font-size: var(--font-size-sm);">
+                            👥 {{ club.member_count }} membre{{ club.member_count|pluralize }}
+                        </span>
+                        {% if user.is_authenticated %}
+                        {% if is_member %}
+                        <span class="btn btn-sm btn-glass" style="pointer-events:none; opacity:0.7;">✓ Membre</span>
+                        {% else %}
+                        <form method="post" action="{% url 'clubs:join' club.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-primary btn-shimmer">Rejoindre</button>
+                        </form>
+                        {% endif %}
+                        {% else %}
+                        <a href="{% url 'accounts:login' %}" class="btn btn-sm btn-primary">Connectez-vous</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-xl); align-items: start;">
+            <!-- Upcoming Events -->
+            <div class="fade-in-up">
+                <h2
+                    style="font-size: var(--font-size-xl); font-weight: 700; color: white; margin-bottom: var(--space-lg);">
+                    📅 Prochains événements
+                </h2>
+                {% if events %}
+                {% for event in events %}
+                <div class="glass"
+                    style="padding: var(--space-lg); margin-bottom: var(--space-md); display: flex; align-items: center; gap: var(--space-lg);">
+                    <div class="event-date" style="flex-shrink:0;">
+                        <span class="day">{{ event.date|date:"d" }}</span>
+                        <span class="month">{{ event.date|date:"M" }}</span>
+                    </div>
+                    <div>
+                        <h3 style="color: white; font-weight: 600;">{{ event.title }}</h3>
+                        <p style="color: rgba(255,255,255,0.5); font-size: var(--font-size-sm);">📍 {{ event.location }}
+                        </p>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="glass" style="padding: var(--space-xl); text-align: center; color: rgba(255,255,255,0.4);">
+                    Aucun événement à venir pour ce club.
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Members -->
+            <div class="fade-in-up">
+                <h2
+                    style="font-size: var(--font-size-xl); font-weight: 700; color: white; margin-bottom: var(--space-lg);">
+                    👥 Membres
+                </h2>
+                {% if members %}
+                {% for membership in members %}
+                <div class="glass"
+                    style="padding: var(--space-md); margin-bottom: var(--space-sm); display: flex; align-items: center; gap: var(--space-md);">
+                    <div
+                        style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: var(--font-size-sm);">
+                        {{ membership.user.first_name|first|default:"?" }}
+                    </div>
+                    <div>
+                        <div style="color: white; font-weight: 600; font-size: var(--font-size-sm);">
+                            {{ membership.user.get_full_name|default:membership.user.username }}
+                        </div>
+                        <div style="color: rgba(255,255,255,0.4); font-size: var(--font-size-xs);">
+                            {{ membership.get_role_display }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="glass" style="padding: var(--space-xl); text-align: center; color: rgba(255,255,255,0.4);">
+                    Aucun membre pour l'instant.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

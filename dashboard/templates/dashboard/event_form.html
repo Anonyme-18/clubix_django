@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Modifier Evenement - Clubix{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card">
+        <h1>Modifier l evenement</h1>
+        <p class="auth-subtitle">Mettez a jour les details avant de le publier.</p>
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="errorlist">
+                {% for error in form.non_field_errors %}
+                <li>{{ error }}</li>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <ul class="errorlist">{% for err in field.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary btn-shimmer" style="width: 100%; justify-content: center; margin-top: var(--space-md);">
+                Enregistrer
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <a href="{% url 'dashboard:index' %}">Retour au tableau de bord</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

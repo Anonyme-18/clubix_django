@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Evenements - Clubix{% endblock %}
+
+{% block content %}
+<section class="section ux-page" style="padding-top: 120px;">
+    <div class="container">
+        <div class="ux-header fade-in-up">
+            <div>
+                <h1>Evenements</h1>
+                <p>Decouvrez tous les evenements organises par les clubs.</p>
+            </div>
+        </div>
+
+        <div class="ux-stats-grid fade-in-up">
+            <div class="ux-stat-card glass">
+                <div class="ux-stat-icon">📅</div>
+                <div>
+                    <div class="ux-stat-value">{{ total_events }}</div>
+                    <div class="ux-stat-label">Total evenements</div>
+                </div>
+            </div>
+            <div class="ux-stat-card glass">
+                <div class="ux-stat-icon">🟢</div>
+                <div>
+                    <div class="ux-stat-value">{{ upcoming_events }}</div>
+                    <div class="ux-stat-label">A venir</div>
+                </div>
+            </div>
+            <div class="ux-stat-card glass">
+                <div class="ux-stat-icon">📁</div>
+                <div>
+                    <div class="ux-stat-value">{{ past_events }}</div>
+                    <div class="ux-stat-label">Passes</div>
+                </div>
+            </div>
+        </div>
+
+        <form method="get" class="ux-toolbar glass fade-in-up">
+            <div class="ux-search-wrap">
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ query }}"
+                    placeholder="Rechercher un evenement..."
+                    class="ux-search-input"
+                >
+            </div>
+            <div class="ux-select-wrap">
+                <select name="status" class="ux-select" onchange="this.form.submit()">
+                    <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Tous</option>
+                    <option value="upcoming" {% if status_filter == 'upcoming' %}selected{% endif %}>A venir</option>
+                    <option value="past" {% if status_filter == 'past' %}selected{% endif %}>Passes</option>
+                </select>
+            </div>
+        </form>
+
+        {% if events %}
+        <div class="ux-event-grid">
+            {% for event in events %}
+            <article class="event-card fade-in-up ux-event-card">
+                <div class="ux-event-badges">
+                    <span class="ux-pill ux-pill-live">Publie</span>
+                    {% if event.date < now %}
+                    <span class="ux-pill ux-pill-muted">Passe</span>
+                    {% else %}
+                    <span class="ux-pill ux-pill-muted">A venir</span>
+                    {% endif %}
+                </div>
+
+                {% if event.image %}
+                <img src="{{ event.image.url }}" alt="{{ event.title }}" class="club-card-image">
+                {% else %}
+                <div class="ux-event-image-placeholder">📅</div>
+                {% endif %}
+
+                <div class="event-club">{{ event.club.name }}</div>
+                <h3>{{ event.title }}</h3>
+                <p class="ux-event-description">{{ event.description|truncatewords:22 }}</p>
+                <div class="event-location">{{ event.location }}</div>
+
+                <div class="ux-event-footer">
+                    <span>{{ event.date|date:"d/m/Y H:i" }}</span>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'activities:register' event.pk %}" class="btn btn-sm btn-primary">M'inscrire</a>
+                    {% else %}
+                    <a href="{% url 'accounts:login' %}" class="btn btn-sm btn-glass">Connexion</a>
+                    {% endif %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state glass fade-in-up" style="max-width: 500px; margin: 0 auto;">
+            <div class="empty-icon">📅</div>
+            <p>Aucun evenement ne correspond a votre recherche.</p>
+            <a href="{% url 'activities:events' %}" class="btn btn-primary btn-sm">Reinitialiser</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
